@@ -1,8 +1,186 @@
-<html>
-	<head>
-		<title>hihihiha</title>
-	</head>
-	<body>
-		<h>hihihiha</h>
-	</body>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Wiki</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg:#111318; --panel:#191c23; --line:#303541;
+      --text:#e8eaf0; --muted:#9ba3b3; --accent:#8ab4f8; --hover:#292f3a;
+    }
+    * { box-sizing:border-box; }
+    html,body { height:100%; margin:0; }
+    body {
+      display:grid; grid-template-columns:280px minmax(0,1fr);
+      overflow:hidden; background:var(--bg); color:var(--text);
+      font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+    }
+    aside {
+      min-width:0; display:flex; flex-direction:column;
+      background:var(--panel); border-right:1px solid var(--line);
+    }
+    .brand { padding:20px 18px 14px; font-size:20px; font-weight:700; }
+    .search-wrap { padding:0 14px 14px; }
+    #search {
+      width:100%; padding:11px 12px; border:1px solid var(--line);
+      border-radius:9px; background:var(--bg); color:var(--text);
+      font:inherit; outline:none;
+    }
+    #search:focus { border-color:var(--accent); }
+    #file-list { overflow:auto; padding:4px 8px 18px; }
+    .file {
+      display:block; width:100%; min-height:44px; padding:10px 12px;
+      margin:2px 0; border:0; border-radius:8px; text-align:left;
+      color:var(--text); background:transparent; font:inherit;
+      cursor:pointer; overflow-wrap:anywhere;
+    }
+    .file:hover { background:var(--hover); }
+    .file[aria-current="page"] { background:var(--hover); color:var(--accent); }
+    .empty { padding:14px 12px; color:var(--muted); font-size:13px; }
+    main { min-width:0; min-height:0; display:flex; flex-direction:column; }
+    .toolbar {
+      height:58px; flex:0 0 58px; display:flex; align-items:center;
+      padding:0 20px; border-bottom:1px solid var(--line);
+      background:var(--panel); color:var(--muted);
+    }
+    #current-title {
+      color:var(--text); font-weight:600; overflow:hidden;
+      text-overflow:ellipsis; white-space:nowrap;
+    }
+    #viewer { width:100%; height:100%; flex:1; border:0; background:white; }
+    .welcome {
+      margin:auto; padding:32px; max-width:520px; text-align:center;
+      color:var(--muted);
+    }
+    .welcome h1 { color:var(--text); font-size:24px; }
+    .error { padding:24px; color:#e88b8b; white-space:pre-wrap; }
+    @media (max-width:700px) {
+      body { grid-template-columns: minmax(112px, 34vw) minmax(0,1fr); }
+      .brand { padding:16px 12px 12px; font-size:18px; }
+      .search-wrap { padding:0 8px 10px; }
+      #search { padding:9px 8px; font-size:13px; }
+      #file-list { padding:4px 5px 12px; }
+      .file { padding:9px 8px; font-size:13px; }
+      .toolbar { padding:0 12px; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">Wiki</div>
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="문서 검색..." aria-label="문서 검색">
+    </div>
+    <nav id="file-list" aria-label="문서 목록">
+      <div class="empty">목록을 불러오는 중...</div>
+    </nav>
+  </aside>
+
+  <main>
+    <header class="toolbar"><span id="current-title">문서를 선택하세요</span></header>
+    <section id="content" style="display:flex;flex:1;min-height:0">
+      <div class="welcome">
+        <h1>TemyoWiki에 오신 것을 환영합니다.</h1>
+        왼쪽 목록에서 문서를 선택하세요.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const listElement = document.getElementById("file-list");
+    const searchElement = document.getElementById("search");
+    const titleElement = document.getElementById("current-title");
+    const contentElement = document.getElementById("content");
+
+    let documents = [];
+    let selectedPath = null;
+
+    function isSafeDocPath(path) {
+      // docs/ 아래의 HTML 파일만 허용하고 경로 탈출 및 URL 스킴을 차단한다.
+      return typeof path === "string" &&
+        /^docs\/[A-Za-z0-9_./-]+\.html$/.test(path) &&
+        !path.split("/").includes("..") &&
+        !path.includes("//");
+    }
+
+    function renderList(query = "") {
+      listElement.replaceChildren();
+      const filtered = documents.filter(doc =>
+        doc.title.toLocaleLowerCase().includes(query.toLocaleLowerCase()) ||
+        doc.path.toLocaleLowerCase().includes(query.toLocaleLowerCase())
+      );
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "일치하는 문서가 없음ㅋ";
+        listElement.append(empty);
+        return;
+      }
+
+      for (const doc of filtered) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "file";
+        button.textContent = doc.title;
+        button.title = doc.path;
+        if (doc.path === selectedPath) button.setAttribute("aria-current", "page");
+        button.addEventListener("click", () => openDocument(doc));
+        listElement.append(button);
+      }
+    }
+
+    function openDocument(doc) {
+      selectedPath = doc.path;
+      titleElement.textContent = doc.title;
+      contentElement.replaceChildren();
+
+      const frame = document.createElement("iframe");
+      frame.id = "viewer";
+      frame.title = doc.title;
+      frame.src = new URL(doc.path, document.baseURI).href;
+      frame.setAttribute("sandbox", "allow-scripts allow-forms allow-popups");
+      contentElement.append(frame);
+
+      renderList(searchElement.value);
+      history.replaceState(null, "", "#" + encodeURIComponent(doc.path));
+    }
+
+    async function initialize() {
+      try {
+        const response = await fetch("docs.json", { cache: "no-cache" });
+        if (!response.ok) throw new Error(`docs.json 응답 오류: HTTP ${response.status}`);
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error("docs.json 최상위 값은 배열이어야 합니다.");
+
+        documents = data.filter(item =>
+          item && typeof item.title === "string" && isSafeDocPath(item.path)
+        );
+
+        if (documents.length === 0) {
+          listElement.innerHTML = '<div class="empty">님 이거 어케봄? 내 HTML 도둑. 등록된 문서가 없습니다. docs.json을 확인하세요.</div>';
+          return;
+        }
+
+        renderList();
+        const hashPath = decodeURIComponent(location.hash.slice(1));
+        const initial = documents.find(doc => doc.path === hashPath) || null;
+        if (initial) openDocument(initial);
+      } catch (error) {
+        listElement.replaceChildren();
+        const message = document.createElement("div");
+        message.className = "error";
+        message.textContent = "님 이거 어케봄?? 문서 목록을 불러오지 못했습니다.\n" + error.message +
+          "\n\n웹 서버를 통해 접속하고 docs.json 파일이 배포되었는지 확인하세요.";
+        listElement.append(message);
+      }
+    }
+
+    searchElement.addEventListener("input", () => renderList(searchElement.value));
+    initialize();
+  </script>
+</body>
 </html>
