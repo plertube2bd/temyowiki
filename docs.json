@@ -7,5 +7,14 @@
         "path": "docs/people/SZM.tamier.html"
       }
     ]
+  },
+  {
+    "title": "국가",
+    "children": [
+      {
+        "title": "슈르즈머리에스 기사단국",
+        "path": "docs/nations/SZM.html"
+      }
+    ]
   }
 ]
