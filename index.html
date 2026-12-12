@@ -60,6 +60,18 @@
     .file:active { background:var(--hover); }
     @media (hover:hover) { .file:hover, #back:hover { background:var(--hover); } }
     .file[aria-current="page"] { background:var(--hover); border-left-color:var(--accent); font-weight:700; }
+    summary {
+      display:flex; align-items:center; gap:8px; min-height:52px; padding:12px 16px;
+      border-bottom:1px solid var(--line); font-weight:700; list-style:none;
+      cursor:pointer; user-select:none;
+    }
+    summary::-webkit-details-marker { display:none; }
+    summary::before { content:"▸"; width:12px; color:var(--muted); }
+    .folder[open] > summary::before { content:"▾"; }
+    @media (hover:hover) { summary:hover { background:var(--hover); } }
+    .children .file { border-left-width:3px; padding-left:33px; }
+    .children .children .file { padding-left:53px; }
+    .children summary { padding-left:36px; }
     .empty { padding:16px; color:var(--muted); }
     main { min-width:0; min-height:0; display:flex; flex-direction:column; }
     .toolbar {
@@ -126,6 +138,7 @@
 
     let documents = [];
     let selectedPath = null;
+    const closedFolders = new Set();
 
     function isSafeDocPath(path) {
       // docs/ 아래의 HTML 파일만 허용하고 경로 탈출 및 URL 스킴을 차단한다.
@@ -135,11 +148,25 @@
         !path.includes("//");
     }
 
+    // docs.json은 { title, path } 문서와 { title, children } 폴더로 이루어진다.
+    function flattenTree(items, folders = []) {
+      return items.flatMap(item => {
+        if (!item || typeof item.title !== "string") return [];
+        if (Array.isArray(item.children)) return flattenTree(item.children, [...folders, item.title]);
+        return isSafeDocPath(item.path) ? [{ title: item.title, path: item.path, folders }] : [];
+      });
+    }
+
+    function fullTitle(doc) {
+      return [...doc.folders, doc.title].join("/");
+    }
+
     function renderList(query = "") {
       listElement.replaceChildren();
+      const needle = query.toLocaleLowerCase();
       const filtered = documents.filter(doc =>
-        doc.title.toLocaleLowerCase().includes(query.toLocaleLowerCase()) ||
-        doc.path.toLocaleLowerCase().includes(query.toLocaleLowerCase())
+        fullTitle(doc).toLocaleLowerCase().includes(needle) ||
+        doc.path.toLocaleLowerCase().includes(needle)
       );
 
       if (filtered.length === 0) {
@@ -150,7 +177,32 @@
         return;
       }
 
+      const folderElements = new Map();
       for (const doc of filtered) {
+        let parent = listElement;
+        doc.folders.forEach((name, depth) => {
+          const key = JSON.stringify(doc.folders.slice(0, depth + 1));
+          if (!folderElements.has(key)) {
+            const folder = document.createElement("details");
+            folder.className = "folder";
+            // 검색 중에는 결과가 보이도록 항상 펼친다.
+            folder.open = needle !== "" || !closedFolders.has(key);
+            const summary = document.createElement("summary");
+            summary.textContent = name;
+            summary.addEventListener("click", () => {
+              if (needle !== "") return;
+              if (folder.open) closedFolders.add(key);
+              else closedFolders.delete(key);
+            });
+            const children = document.createElement("div");
+            children.className = "children";
+            folder.append(summary, children);
+            parent.append(folder);
+            folderElements.set(key, children);
+          }
+          parent = folderElements.get(key);
+        });
+
         const button = document.createElement("button");
         button.type = "button";
         button.className = "file";
@@ -158,13 +210,14 @@
         button.title = doc.path;
         if (doc.path === selectedPath) button.setAttribute("aria-current", "page");
         button.addEventListener("click", () => selectDocument(doc));
-        listElement.append(button);
+        parent.append(button);
       }
     }
 
     function openDocument(doc) {
       selectedPath = doc.path;
-      titleElement.textContent = doc.title;
+      titleElement.textContent = fullTitle(doc);
+      doc.folders.forEach((_, depth) => closedFolders.delete(JSON.stringify(doc.folders.slice(0, depth + 1))));
       contentElement.replaceChildren();
 
       const frame = document.createElement("iframe");
@@ -212,9 +265,7 @@
         const data = await response.json();
         if (!Array.isArray(data)) throw new Error("docs.json 최상위 값은 배열이어야 합니다.");
 
-        documents = data.filter(item =>
-          item && typeof item.title === "string" && isSafeDocPath(item.path)
-        );
+        documents = flattenTree(data);
 
         if (documents.length === 0) {
           listElement.innerHTML = '<div class="empty">님 이거 어케봄? 내 HTML 도둑. 등록된 문서가 없습니다. docs.json을 확인하세요.</div>';
