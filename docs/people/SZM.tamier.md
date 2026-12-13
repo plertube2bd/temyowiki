@@ -52,9 +52,9 @@ MBTI: **ENTP**
 
 BWH: **B79AA - W60 - H91 (cm)**
 
-머리카락: <span style="color: #008BCF;">**슈르즈머리안 블루**</span>
+머리카락: <span style="color: #55B8F7;">**슈르즈머리안 블루**</span>
 
-눈동자: <span style="color: #008BCF;">**슈르즈머리안 블루**</span>
+눈동자: <span style="color: #55B8F7;">**슈르즈머리안 블루**</span>
 
 외모적 특징: 동그란 눈매에 동글동글한 얼굴. 푸른 생머리가 허리까지 내려온다.
 

@@ -17,7 +17,7 @@
 
 머리카락: <span style="color: #C5C8CE;">**은색**</span>
 
-눈동자: <span style="color: #008BCF;">**슈르즈머리안 블루**</span>
+눈동자: <span style="color: #55B8F7;">**슈르즈머리안 블루**</span>
 
 외모적 특징: **'그녀는 아름다운 외모에 빛나는 머리카락을 가지매'**
 

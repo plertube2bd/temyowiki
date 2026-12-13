@@ -39,7 +39,7 @@ MBTI: **ISTJ**
 
 체형: **잔근육질**
 
-머리카락: <span style="color: #008BCF;">**슈르즈머리안 블루**</span>
+머리카락: <span style="color: #55B8F7;">**슈르즈머리안 블루**</span>
 
 눈동자: <span style="color: #0060DF;">**블루**</span>
 
