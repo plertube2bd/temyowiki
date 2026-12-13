@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>세이아</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111318;
+      --panel: #191c23;
+      --panel-soft: #1e222b;
+      --line: #303541;
+      --text: #e8eaf0;
+      --muted: #9ba3b3;
+      --accent: #55b8ed;
+      --accent-soft: rgba(85, 184, 237, .12);
+      --lavender: #b9a2e8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 36px 22px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.75 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .page { width: min(900px, 100%); margin: 0 auto; }
+    .profile-header {
+      position: relative;
+      overflow: hidden;
+      padding: 34px clamp(22px, 5vw, 48px) 30px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--panel);
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(25px, 5vw, 36px);
+      line-height: 1.3;
+      letter-spacing: -.035em;
+    }
+    .romanized {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      letter-spacing: .035em;
+    }
+    .prayer {
+      margin: 26px 0 0;
+      padding: 18px 20px;
+      border-left: 3px solid var(--lavender);
+      border-radius: 0 4px 4px 0;
+      background: rgba(185,162,232,.07);
+      color: #d9d2e8;
+      font-size: 14px;
+      line-height: 2;
+    }
+    .portrait-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 28px 0 34px;
+    }
+    .portrait {
+      display: block;
+      width: min(40%, 320px);
+      min-width: 190px;
+      height: auto;
+      aspect-ratio: 3 / 5;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--panel);
+      box-shadow: 0 12px 34px rgba(0,0,0,.28);
+    }
+    .section {
+      margin-top: 22px;
+      padding: 25px clamp(20px, 4vw, 34px);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--panel);
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 19px;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+    h2::before {
+      content: "";
+      width: 4px;
+      height: 21px;
+      flex: 0 0 4px;
+      border-radius: 4px;
+      background: var(--accent);
+    }
+    dl {
+      display: grid;
+      grid-template-columns: minmax(112px, 165px) minmax(0, 1fr);
+      gap: 0;
+      margin: 0;
+    }
+    .entry { display: contents; }
+    dt, dd {
+      margin: 0;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(48,53,65,.65);
+    }
+    .entry:last-child dt, .entry:last-child dd { border-bottom: 0; }
+    dt { color: var(--muted); }
+    dd { min-width: 0; overflow-wrap: anywhere; }
+    strong { color: #f1f3f8; font-weight: 650; }
+    .blue { color: var(--accent); }
+    .lavender { color: var(--lavender); }
+    .personality {
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--panel-soft);
+    }
+    a { color: var(--accent); }
+    del { color: var(--muted); }
+    .note { color: var(--muted); font-size: 13px; }
+    @media (max-width: 560px) {
+      body { padding: 16px 12px 40px; }
+      .profile-header { padding: 26px 20px 22px; }
+      .section { padding: 21px 18px; }
+      dl { grid-template-columns: 105px minmax(0, 1fr); }
+      dt, dd { padding: 8px 0; font-size: 14px; }
+      .portrait { width: 62%; min-width: 0; }
+      .prayer { padding: 15px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="profile-header">
+      <h1>세이아</h1>
+      <p class="romanized">Seia</p>
+    </header>
+
+    <div class="portrait-wrap">
+      <img class="portrait" src="seia.webp" alt="세이아의 초상">
+    </div>
+
+    <section class="section">
+      <h2>기본 정보</h2>
+      <dl>
+        <div class="entry"><dt>이름</dt><dd><strong>세이아</strong> <span class="note">seia</span></dd></div>
+        <div class="entry"><dt>생물학적 성별</dt><dd><strong>여성?</strong> <span class="note">Female</span></dd></div>
+        <div class="entry"><dt>사회적 성별</dt><dd><strong>여자</strong> <span class="note">Woman</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="section">
+      <h2>신체 정보</h2>
+      <dl>
+        <div class="entry"><dt>키</dt><dd><strong>'그녀는 큰 키를 가졌으니 이 땅의 남성들보다 높은 눈높이를 가졌었다.'</strong></dd></div>
+        <div class="entry"><dt>머리카락</dt><dd><strong style="color: #C5C8CE;">은색</strong></dd></div>
+        <div class="entry"><dt>눈동자</dt><dd><strong style="color: #008BCF;">슈르즈머리안 블루</strong></dd></div>
+        <div class="entry"><dt>외모적 특징</dt><dd><strong>'그녀는 아름다운 외모에 빛나는 머리카락을 가지매'</strong></dd></div>
+        <div class="entry"><dt>평소 복장</dt><dd><strong>나체</strong> 초상화에선 로마 복식 엑시오스.</dd></div>
+      </dl>
+    </section>
+
+    <section class="section">
+      <h2>생활 정보</h2>
+      <dl>
+        <div class="entry"><dt>주요 활동 지역</dt><dd><strong>슈르즈머리 기사단국 본토</strong></dd></div>
+      </dl>
+    </section>
+
+    <section class="section">
+      <h2>성격</h2>
+      <dl>
+        <div class="entry"><dt>성격</dt><dd class="personality"><strong>차분하고 책임감있다. 인간답게 자주 웃는 모습을 보여주기도 한다.</strong></dd></div>
+      </dl>
+    </section>
+
+    <section class="section">
+      <h2>기타</h2>
+      <dl>
+        <div class="entry"><dt>특이사항</dt><dd><strong class="lavender">슈르즈머리의 여신</strong>, <strong class="lavender">번영과 축복의 신</strong></dd></div>
+      </dl>
+    </section>
+  </main>
+</body>
+</html>

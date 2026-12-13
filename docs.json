@@ -9,6 +9,10 @@
       {
         "title": "알베르",
         "path": "docs/people/SZM.albern.html"
+      },
+      {
+        "title": "세이아",
+        "path": "docs/people/seia.html"
       }
     ]
   },
@@ -18,6 +22,15 @@
       {
         "title": "슈르즈머리에스 기사단국",
         "path": "docs/nations/SZM.html"
+      }
+    ]
+  },
+  {
+    "title": "문화",
+    "children": [
+      {
+        "title": "세이아 여신교",
+        "path": "docs/culture/seia.html"
       }
     ]
   }
